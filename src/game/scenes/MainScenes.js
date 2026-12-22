@@ -110,7 +110,7 @@ export default class MainScene extends Phaser.Scene{
             repeat: -1,
         });
 
-        this.changeAnimation('knight-idle-down')
+        this.changeAnimation('knight-idle-down');
     }
 
     update(time, delta) {
@@ -118,34 +118,47 @@ export default class MainScene extends Phaser.Scene{
 
         if (this.keys.W.isDown) {
             direction.y -= 1;
-            this.changeAnimation('knight-walk-up');
-            this.lastDirection = 'up';
         }
         if (this.keys.S.isDown) {
             direction.y += 1;
-            this.changeAnimation('knight-walk-down');
-            this.lastDirection = 'down';
         }
         if (this.keys.A.isDown) {
             direction.x -= 1;
-            this.changeAnimation('knight-walk-left');
-            this.lastDirection = 'left';
         }
         if (this.keys.D.isDown) {
             direction.x += 1;
-            this.changeAnimation('knight-walk-right');
-            this.lastDirection = 'right';
         }
+
         direction.normalize();
 
         this.player.x += direction.x * this.playerSpeed * (delta / 1000);
         this.player.y += direction.y * this.playerSpeed * (delta / 1000);
 
-        this.player.x = Phaser.Math.Clamp(this.player.x, 0, 800);
-        this.player.y = Phaser.Math.Clamp(this.player.y, 0, 600);
+        this.player.x = Phaser.Math.Clamp(
+            this.player.x, 
+            this.player.width / 2, 
+            800 - this.player.width / 2
+        );
+        this.player.y = Phaser.Math.Clamp(
+            this.player.y, 
+            this.player.height / 2, 
+            600 - this.player.height / 2
+        );
 
-        if (direction.length() === 0) {
-            this.changeAnimation(`knight-idle-${this.lastDirection}`)
+        if (direction.y < 0) {
+            this.lastDirection = 'up';
+        } else if (direction.y > 0) {
+            this.lastDirection = 'down';
+        } else if (direction.x > 0) {
+            this.lastDirection = 'right';
+        } else if (direction.x < 0) {
+            this.lastDirection = 'left';
+        }
+
+        if (direction.length() > 0) {
+            this.changeAnimation(`knight-walk-${this.lastDirection}`);
+        } else {
+            this.changeAnimation(`knight-idle-${this.lastDirection}`);
         }
     }
 
