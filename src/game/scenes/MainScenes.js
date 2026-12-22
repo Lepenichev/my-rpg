@@ -9,6 +9,7 @@ export default class MainScene extends Phaser.Scene{
         this.keys = null;
         this.currentAnimation = null;
         this.lastDirection = 'down';
+        this.facingDirection = 'down';
     }
 
     changeAnimation(animationKey) {
@@ -115,6 +116,10 @@ export default class MainScene extends Phaser.Scene{
 
     update(time, delta) {
         const direction = new Phaser.Math.Vector2(0, 0);
+        const pointer = this.input.activePointer;
+
+        const dx = pointer.worldX - this.player.x;
+        const dy = pointer.worldY - this.player.y;
 
         if (this.keys.W.isDown) {
             direction.y -= 1;
@@ -155,10 +160,26 @@ export default class MainScene extends Phaser.Scene{
             this.lastDirection = 'left';
         }
 
+        if (direction.length() === 0) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx > 0) {
+                    this.facingDirection = 'right';
+                } else {
+                    this.facingDirection = 'left';
+                }
+            } else {
+                if (dy > 0) {
+                    this.facingDirection = 'down';
+                } else {
+                    this.facingDirection = 'up';
+                }
+            }
+        }
+
         if (direction.length() > 0) {
             this.changeAnimation(`knight-walk-${this.lastDirection}`);
         } else {
-            this.changeAnimation(`knight-idle-${this.lastDirection}`);
+            this.changeAnimation(`knight-idle-${this.facingDirection}`);
         }
     }
 
